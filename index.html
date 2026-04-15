@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mini Pac-Man</title>
+<style>
+  body {
+    background: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+
+  canvas {
+    background: #000;
+    border: 3px solid yellow;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="game" width="420" height="420"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const tileSize = 20;
+const rows = 21;
+const cols = 21;
+
+// 0 = dot, 1 = wall, 2 = empty
+let map = [
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+  [1,0,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,0,1],
+  [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+  [1,0,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,0,1],
+  [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+  [1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1],
+  [1,2,2,1,0,1,2,2,2,2,2,2,2,2,2,1,0,1,2,2,1],
+  [1,1,1,1,0,1,2,1,1,1,1,1,1,1,2,1,0,1,1,1,1],
+  [1,0,0,0,0,0,2,1,2,2,2,2,2,1,2,0,0,0,0,0,1],
+  [1,1,1,1,0,1,2,1,2,1,1,1,2,1,2,1,0,1,1,1,1],
+  [1,2,2,1,0,1,2,1,2,2,2,2,2,1,2,1,0,1,2,2,1],
+  [1,1,1,1,0,1,2,1,1,1,1,1,1,1,2,1,0,1,1,1,1],
+  [1,0,0,0,0,0,2,2,2,2,2,2,2,2,2,0,0,0,0,0,1],
+  [1,0,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,0,1],
+  [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+  [1,0,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,0,1],
+  [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+];
+
+let pacman = {
+  x: 1,
+  y: 1,
+  dx: 0,
+  dy: 0
+};
+
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowUp")    { pacman.dx = 0; pacman.dy = -1; }
+  if (e.key === "ArrowDown")  { pacman.dx = 0; pacman.dy = 1; }
+  if (e.key === "ArrowLeft")  { pacman.dx = -1; pacman.dy = 0; }
+  if (e.key === "ArrowRight") { pacman.dx = 1; pacman.dy = 0; }
+});
+
+function update() {
+  let nx = pacman.x + pacman.dx;
+  let ny = pacman.y + pacman.dy;
+
+  if (map[ny][nx] !== 1) {
+    pacman.x = nx;
+    pacman.y = ny;
+
+    if (map[ny][nx] === 0) {
+      map[ny][nx] = 2;
+    }
+  }
+}
+
+function drawMap() {
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      if (map[y][x] === 1) {
+        ctx.fillStyle = "blue";
+        ctx.fillRect(x * tileSize, y * tileSize, tileSize, tileSize);
+      } else if (map[y][x] === 0) {
+        ctx.fillStyle = "white";
+        ctx.beginPath();
+        ctx.arc(x * tileSize + tileSize/2, y * tileSize + tileSize/2, 3, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+  }
+}
+
+function drawPacman() {
+  ctx.fillStyle = "yellow";
+  ctx.beginPath();
+  ctx.arc(
+    pacman.x * tileSize + tileSize/2,
+    pacman.y * tileSize + tileSize/2,
+    tileSize/2 - 2,
+    0,
+    Math.PI * 2
+  );
+  ctx.fill();
+}
+
+function gameLoop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  update();
+  drawMap();
+  drawPacman();
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
